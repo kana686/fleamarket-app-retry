@@ -111,7 +111,7 @@
         -v "$(pwd):/var/www/html" \
         -w /var/www/html \
         -e COMPOSER_CACHE_DIR=/tmp/composer_cache \
-        laravelsail/php84-composer:latest \
+        laravelsail/php85-composer:latest \
         composer install
     ```
 
@@ -179,7 +179,7 @@
 
     ```bash
      Illuminate\Database\QueryException
-    SQLSTATE[HY000] [1044] Access denied for user 'sail'@'%' to database 'contact-form-app' (Connection: mysql, SQL: select table_name as `name`,         (data_length + index_length) as `size`, table_comment as `comment`, engine as `engine`, table_collation as `collation` from information_schema.tables where table_schema = 'contact-form-app' and table_type in ('BASE TABLE', 'SYSTEM VERSIONED') order by table_name)
+    SQLSTATE[HY000] [1044] Access denied for user 'sail'@'%' to database '<プロジェクトディレクトリ名>' (Connection: mysql, SQL: select table_name as `name`,         (data_length + index_length) as `size`, table_comment as `comment`, engine as `engine`, table_collation as `collation` from information_schema.tables where table_schema = '<プロジェクトディレクトリ名>' and table_type in ('BASE TABLE', 'SYSTEM VERSIONED') order by table_name)
 
     at vendor/laravel/framework/src/Illuminate/Database/Connection.php:829
         825▕                     $this->getName(), $query, $this->prepareBindings($bindings), $e
@@ -202,9 +202,11 @@
 
     ```bash
     sail down -v
-    sail up -d　//コマンド実行後にSQLコンテナが立ち上がるまで時間がかかります。30秒ほどお待ちください。
+    sail up -d
     sail artisan migrate:fresh --seed
     ```
+
+    ※ `sail up -d`実行後にSQLコンテナが立ち上がるまで時間がかかります。30秒ほどお待ちください。
 
 7.  ストレージリンクの作成
     画像を表示させるために、ストレージへのシンボリックリンクを作成します。
@@ -243,6 +245,8 @@
     ```bash
     sail npm run build
     ```
+
+    ※ `sail npm run dev`の停止後に`public/hot`ファイルが残っている場合は削除してください。残っているとビルド済みアセット（`public/build`）ではなく Vite 開発サーバー側を参照しようとし、CSS や JS が読み込めなくなることがあります。
 
 10. Stripe CLI の導入
     ローカル環境で Webhook をテストするために、Stripe CLI のインストールを推奨します。
@@ -291,7 +295,7 @@
     ```
 
     **ブラウザテスト（Laravel Dusk）の実行**
-    Duskテストを実行する際は、事前に`sail npm run build`（または`host: '0.0.0.0'`設定付きの `sail npm run dev`）が起動していることを確認した上で、以下のコマンドを実行してください。
+    Duskテストを実行する際は、事前に`sail npm run build`（ビルド済みアセットを使う場合は `public/hot` が残っていないことも確認してください）を実行するか、`host: '0.0.0.0'`設定付きの `sail npm run dev` が起動していることを確認した上で、以下のコマンドを実行してください。
 
     ```bash
     sail dusk
