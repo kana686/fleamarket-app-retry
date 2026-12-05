@@ -4,8 +4,10 @@ namespace Tests\Feature;
 
 use App\Models\Item;
 use App\Models\User;
+use App\Services\PurchaseService;
 use Database\Seeders\MasterDataSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Mockery\MockInterface;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
@@ -49,6 +51,16 @@ class AddressTest extends TestCase
     #[Test]
     public function 購入した商品に送付先住所が紐づいて登録される()
     {
+        $this->mock(PurchaseService::class, function (MockInterface $mock) {
+            $mock->makePartial();
+            $mock->shouldReceive('createStripeSession')
+                ->once()
+                ->andReturn([
+                    'url' => 'https://checkout.stripe.com/test-session',
+                    'id' => 'cs_test_123456',
+                ]);
+        });
+
         $user = User::factory()->create();
         $item = Item::factory()->create();
 
