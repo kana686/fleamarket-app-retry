@@ -2,7 +2,8 @@
 
 ## 概要
 
-本アプリは、ユーザーが商品の閲覧・出品・購入ができるフリマアプリです。
+本アプリは、COACHTECHの模擬案件として作成したフリマアプリです。
+フロントエンドはFigmaを参考に実装しており、商品の閲覧・出品・購入といった基本機能を備えています。
 
 - 会員登録/ログイン済みユーザー：商品の閲覧・出品・購入が可能です。
 - 未ログインユーザー：商品の閲覧が可能です。
@@ -15,6 +16,7 @@
 - [環境構築手順](#環境構築手順)
 - [プロジェクト設定](#プロジェクト設定)
 - [使用技術](#使用技術)
+- [懸念・改善点](#懸念改善点)
 
 ### 実装機能一覧
 
@@ -22,8 +24,8 @@
     - 新規会員登録機能
     - 会員登録後にプロフィール設定画面への遷移
     - ログイン画面への遷移
-    - メール認証画面への遷移(応用)
-- メール認証画面(応用)
+    - メール認証画面への遷移 (未実装)
+- メール認証画面 (未実装)
     - 新規会員登録時のメール認証機能
     - メール認証再送機能
 - ログイン画面
@@ -56,7 +58,103 @@
 
 ## ER図
 
-![ER図](src/images/coachtech-fleamarket-app-er.drawio.png)
+```mermaid
+erDiagram
+    USERS ||--o{ ITEMS : creates
+    USERS ||--o{ COMMENTS : writes
+    USERS ||--o{ PURCHASES : makes
+    USERS ||--o{ MYLISTS : saves
+
+    CONDITIONS ||--o{ ITEMS : categorizes
+
+    ITEMS ||--o{ COMMENTS : has
+    ITEMS ||--o{ PURCHASES : receives
+    ITEMS ||--o{ MYLISTS : has
+    ITEMS ||--o{ CATEGORY_ITEM : has
+
+    CATEGORIES ||--o{ CATEGORY_ITEM : has
+
+    USERS {
+        bigint id
+        string name
+        string email
+        timestamp email_verified_at
+        string password
+        string post_code
+        string address
+        string building
+        string remember_token
+        string img_url
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    CONDITIONS {
+        bigint id
+        string content
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    ITEMS {
+        bigint id
+        bigint user_id
+        bigint condition_id
+        string name
+        string brand_name
+        int price
+        string description
+        string img_url
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    CATEGORIES {
+        bigint id
+        string content
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    CATEGORY_ITEM {
+        bigint id
+        bigint category_id
+        bigint item_id
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    COMMENTS {
+        bigint id
+        bigint item_id
+        bigint user_id
+        string content
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    PURCHASES {
+        bigint id
+        int payment_method
+        bigint item_id
+        bigint user_id
+        string post_code
+        string address
+        string building
+        string stripe_session_id
+        string status
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    MYLISTS {
+        bigint id
+        bigint item_id
+        bigint user_id
+        timestamp created_at
+        timestamp updated_at
+    }
+```
 
 ## 環境構築手順
 
@@ -93,7 +191,7 @@
 
     また、Stripeを使用する場合は、`.env`に以下の項目を追加してください。
 
-    ```
+    ```bash
     STRIPE_KEY=pk_test_...
     STRIPE_SECRET=sk_test_...
     STRIPE_WEBHOOK_SECRET=whsec_...
@@ -211,7 +309,7 @@
 7.  ストレージリンクの作成
     画像を表示させるために、ストレージへのシンボリックリンクを作成します。
 
-    ```
+    ```bash
     sail artisan storage:link
     ```
 
@@ -254,13 +352,13 @@
     **インストール**
     macOS (Homebrew)の場合
 
-    ```
+    ```bash
     brew install stripe/stripe-cli/stripe
     ```
 
     Windows (Scoop)の場合
 
-    ```
+    ```bash
     scoop bucket add stripe https://github.com/stripe/stripe-cli.git
     scoop install stripe
     ```
@@ -269,14 +367,14 @@
 
     **ログイン**
 
-    ```
+    ```bash
     stripe login
     ```
 
     Webhook の待ち受け（ローカル開発用）
     アプリケーションの起動中、以下のコマンドを実行することで、Stripe からの Webhook をローカルサーバーへ転送できます。
 
-    ```
+    ```bash
     stripe listen --forward-to http://localhost/stripe/webhook
     ```
 
@@ -353,6 +451,34 @@
 - **Stripe CLI:** ローカル環境での Webhook テスト・検証用
 
 ※ Stripeの実装には API Key および Webhook Secret が必要です。
+
+## 懸念・改善点
+
+### 決済連携・データ整合性・テスト
+
+- **Stripe 連携と DB 処理の整合性：** 決済セッション作成と DB 登録・Webhook 反映のあいだで通信エラーや DB エラーが発生した場合、状態が不整合になる可能性があるため、エラーハンドリングやリカバリ、同じ通知・処理が複数回来ても二重処理にならない仕組みを今後の改善課題とする。
+- **外部通信を伴うテストの扱い：** Stripe API 通信を伴う処理のテスト設計（モック化の範囲や外部連携テストのあり方）について、継続して検討・改善する。
+- **テストケースの拡充：** 現状のテストに加えて、決済・認証やエッジケースなどのテストをさらに追加し、品質を高めていく。
+
+### 機能・業務ロジック
+
+- **会員登録時のメール認証機能追加：** 会員登録フローにおけるメール認証機能の追加を検討・実装する。
+- **出品商品の購入制限の整合性：** 商品一覧では自分が出品した商品を除外しているが、マイページ経由では購入できる状態になっているため、マイページからも購入できないようにする等の仕様改善を検討する。
+- **自身が出品した商品への「いいね」仕様の再検討：** 他のユーザーがいいねを押しやすくする意図で自分が出品した商品にも「いいね」できる仕様としているが、業務仕様として適切か再検討する。
+- **出品商品の削除・非公開機能：** 出品した商品の削除や非公開化ができる機能の追加を検討する。
+- **配送先の複数選択対応：** 住所変更を行った場合、送り先を複数選択できるようにする拡張を検討する。
+
+### 画面・UI / UX
+
+- **画面全体の使いやすさ・デザインの向上：** Figma を参考にフロントエンドを実装しているが、実際の利用シーンを想定した操作性やデザイン面のさらなる向上を目指す。
+- **住所変更画面の「戻る」導線：** 購入画面から住所変更へ遷移した際、変更を取りやめて戻りたい場合の「戻る」ボタンがないため、操作性改善の観点から追加を検討する。
+- **出品フォームの必須表示：** 商品出品の入力フォームにおいて、必須項目かどうかが一目でわかる表示への改善を検討する。
+- **ログイン必須機能の案内改善：** ログインが必要な機能にアクセス・操作する際の案内文言や導線に改善余地があるため見直す。
+- **タブ選択（ホバー）時の表現・UI 向上：** タブ選択・ホバー時のアンダーライン表示を土台としつつ、視認性やデザイン・UI のさらなる向上を検討する。
+
+### テストデータ・開発基盤
+
+- **`UserFactory` の住所生成ロジック：** `UserFactory` の `address` 生成において、日本語 Faker の仕様により郵便番号（`〒...`）が含まれるケースを確認済み。影響範囲を確認のうえ、別途修正・改善を検討する。
 
 **開発環境URL**: http://localhost
 
