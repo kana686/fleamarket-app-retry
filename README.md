@@ -56,7 +56,103 @@
 
 ## ER図
 
-![ER図](src/images/coachtech-fleamarket-app-er.drawio.png)
+```mermaid
+erDiagram
+    USERS ||--o{ ITEMS : creates
+    USERS ||--o{ COMMENTS : writes
+    USERS ||--o{ PURCHASES : makes
+    USERS ||--o{ MYLISTS : saves
+
+    CONDITIONS ||--o{ ITEMS : categorizes
+
+    ITEMS ||--o{ COMMENTS : has
+    ITEMS ||--o{ PURCHASES : receives
+    ITEMS ||--o{ MYLISTS : has
+    ITEMS ||--o{ CATEGORY_ITEM : has
+
+    CATEGORIES ||--o{ CATEGORY_ITEM : has
+
+    USERS {
+        bigint id
+        string name
+        string email
+        timestamp email_verified_at
+        string password
+        string post_code
+        string address
+        string building
+        string remember_token
+        string img_url
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    CONDITIONS {
+        bigint id
+        string content
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    ITEMS {
+        bigint id
+        bigint user_id
+        bigint condition_id
+        string name
+        string brand_name
+        int price
+        string description
+        string img_url
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    CATEGORIES {
+        bigint id
+        string content
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    CATEGORY_ITEM {
+        bigint id
+        bigint category_id
+        bigint item_id
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    COMMENTS {
+        bigint id
+        bigint item_id
+        bigint user_id
+        string content
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    PURCHASES {
+        bigint id
+        int payment_method
+        bigint item_id
+        bigint user_id
+        string post_code
+        string address
+        string building
+        string stripe_session_id
+        string status
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    MYLISTS {
+        bigint id
+        bigint item_id
+        bigint user_id
+        timestamp created_at
+        timestamp updated_at
+    }
+```
 
 ## 環境構築手順
 
