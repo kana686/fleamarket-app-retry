@@ -119,17 +119,16 @@ class UserProfileTest extends TestCase
     }
 
     #[Test]
-    public function バリデーションエラー_post_codeがハイフンあり8桁形式でない場合はエラーになる()
+    public function バリデーションエラー_post_codeが正しい郵便番号形式でない場合はエラーになる()
     {
         $user = User::factory()->create();
+        $expectedMessage = '郵便番号は7桁（例: 000-0000 または 0000000）で入力してください';
 
-        $this->actingAs($user)
-            ->patch(route('profile.update'), $this->validProfileData(['post_code' => '1234567']))
-            ->assertSessionHasErrors(['post_code' => '郵便番号はハイフンありの8桁（例: 000-0000）で入力してください']);
-
-        $this->actingAs($user)
-            ->patch(route('profile.update'), $this->validProfileData(['post_code' => '123-456']))
-            ->assertSessionHasErrors(['post_code' => '郵便番号はハイフンありの8桁（例: 000-0000）で入力してください']);
+        foreach (['123-456', '123456', '12345678', 'abc-defg'] as $invalidPostCode) {
+            $this->actingAs($user)
+                ->patch(route('profile.update'), $this->validProfileData(['post_code' => $invalidPostCode]))
+                ->assertSessionHasErrors(['post_code' => $expectedMessage]);
+        }
     }
 
     #[Test]
