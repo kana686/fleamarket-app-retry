@@ -17,6 +17,20 @@ class ItemExhibitionTest extends TestCase
     use RefreshDatabase;
 
     #[Test]
+    public function 出品画面が正常に表示されること(): void
+    {
+        $user = User::factory()->create();
+        Condition::create(['id' => 1, 'content' => '新品、未使用']);
+        Category::create(['id' => 1, 'content' => 'レディース']);
+
+        $response = $this->actingAs($user)
+            ->get(route('sell.create'));
+        $response->assertStatus(200);
+        $response->assertViewIs('items.sell');
+        $response->assertViewHas(['categories', 'conditions']);
+    }
+
+    #[Test]
     public function 出品商品情報が正しく保存されること(): void
     {
         Storage::fake('public');
