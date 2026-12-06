@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Item;
 use App\Models\Purchase;
 use App\Models\User;
+use App\Services\PurchaseService;
 use Database\Seeders\MasterDataSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\Test;
@@ -106,5 +107,200 @@ class PurchaseTest extends TestCase
             ->get(route('mypage', ['tab' => 'buy']))
             ->assertStatus(200)
             ->assertSee('腕時計');
+    }
+
+    #[Test]
+    public function processPurchaseはカード払いの場合に完了ステータスで保存される()
+    {
+        $user = User::factory()->create();
+        $item = Item::factory()->create();
+
+        $this->actingAs($user);
+
+        $purchaseService = app(PurchaseService::class);
+
+        $data = [
+            'payment_method' => Purchase::PAYMENT_METHOD_CREDIT,
+            'post_code' => '123-4567',
+            'address' => '東京都渋谷区',
+            'building' => 'テストビル101',
+        ];
+
+        $purchaseService->processPurchase($data, $item->id, 'cs_test_card');
+
+        $this->assertDatabaseHas('purchases', [
+            'item_id' => $item->id,
+            'user_id' => $user->id,
+            'stripe_session_id' => 'cs_test_card',
+            'payment_method' => Purchase::PAYMENT_METHOD_CREDIT,
+            'status' => Purchase::STATUS_COMPLETED,
+        ]);
+    }
+
+    #[Test]
+    public function processPurchaseはコンビニ払いの場合に保留ステータスで保存される()
+    {
+        $user = User::factory()->create();
+        $item = Item::factory()->create();
+
+        $this->actingAs($user);
+
+        $purchaseService = app(PurchaseService::class);
+
+        $data = [
+            'payment_method' => Purchase::PAYMENT_METHOD_CONVENIENCE,
+            'post_code' => '123-4567',
+            'address' => '東京都渋谷区',
+            'building' => null,
+        ];
+
+        $purchaseService->processPurchase($data, $item->id, 'cs_test_konbini');
+
+        $this->assertDatabaseHas('purchases', [
+            'item_id' => $item->id,
+            'user_id' => $user->id,
+            'stripe_session_id' => 'cs_test_konbini',
+            'payment_method' => Purchase::PAYMENT_METHOD_CONVENIENCE,
+            'status' => Purchase::STATUS_PENDING,
+        ]);
+    }
+
+    #[Test]
+    public function processPurchase実行後は購入手続きで使った一時セッションが削除される()
+    {
+        $user = User::factory()->create();
+        $item = Item::factory()->create();
+
+        $this->actingAs($user);
+
+        session([
+            'edited_post_code' => '999-9999',
+            'edited_address' => '大阪府大阪市',
+            'edited_building' => 'テストマンション',
+            'selected_payment_method' => 2,
+            'temp_payment_method' => 2,
+            'temp_stripe_session_id' => 'cs_test_temp',
+            'temp_purchase_data' => ['foo' => 'bar'],
+        ]);
+
+        $purchaseService = app(PurchaseService::class);
+
+        $data = [
+            'payment_method' => Purchase::PAYMENT_METHOD_CREDIT,
+            'post_code' => '999-9999',
+            'address' => '大阪府大阪市',
+            'building' => 'テストマンション',
+        ];
+
+        $purchaseService->processPurchase($data, $item->id, 'cs_test_session_cleanup');
+
+        $this->assertNull(session('edited_post_code'));
+        $this->assertNull(session('edited_address'));
+        $this->assertNull(session('edited_building'));
+        $this->assertNull(session('selected_payment_method'));
+        $this->assertNull(session('temp_payment_method'));
+        $this->assertNull(session('temp_stripe_session_id'));
+        $this->assertNull(session('temp_purchase_data'));
+    }
+
+    #[Test]
+    public function getCheckoutDataはセッションに住所や支払い方法がある場合はセッションの値を返す()
+    {
+        $user = User::factory()->create([
+            'post_code' => '000-0000',
+            'address' => 'デフォルト住所',
+            'building' => 'デフォルトビル',
+        ]);
+        $item = Item::factory()->create();
+
+        $this->actingAs($user);
+
+        session([
+            'edited_post_code' => '999-9999',
+            'edited_address' => '大阪府大阪市',
+            'edited_building' => 'テストマンション',
+            'selected_payment_method' => 2,
+        ]);
+
+        $purchaseService = app(PurchaseService::class);
+
+        $data = $purchaseService->getCheckoutData($item->id);
+
+        $this->assertEquals('999-9999', $data['shippingPostCode']);
+        $this->assertEquals('大阪府大阪市', $data['shippingAddress']);
+        $this->assertEquals('テストマンション', $data['shippingBuilding']);
+        $this->assertEquals(2, $data['paymentMethod']);
+        $this->assertEquals($item->id, $data['item']->id);
+        $this->assertEquals($user->id, $data['user']->id);
+    }
+
+    #[Test]
+    public function getCheckoutDataはセッションに値がない場合はユーザーのデフォルト住所とnullの支払い方法を返す()
+    {
+        $user = User::factory()->create([
+            'post_code' => '000-0000',
+            'address' => 'デフォルト住所',
+            'building' => 'デフォルトビル',
+        ]);
+        $item = Item::factory()->create();
+
+        $this->actingAs($user);
+
+        $purchaseService = app(PurchaseService::class);
+
+        $data = $purchaseService->getCheckoutData($item->id);
+
+        $this->assertEquals('000-0000', $data['shippingPostCode']);
+        $this->assertEquals('デフォルト住所', $data['shippingAddress']);
+        $this->assertEquals('デフォルトビル', $data['shippingBuilding']);
+        $this->assertNull($data['paymentMethod']);
+        $this->assertArrayHasKey(1, $data['paymentMethods']);
+        $this->assertArrayHasKey(2, $data['paymentMethods']);
+    }
+
+    #[Test]
+    public function handleStripeWebhookは該当するPurchaseが存在しない場合にfalseを返す()
+    {
+        $purchaseService = app(PurchaseService::class);
+
+        $result = $purchaseService->handleStripeWebhook('not_existing_session_id', 'checkout.session.completed');
+
+        $this->assertFalse($result);
+    }
+
+    #[Test]
+    public function handleStripeWebhookはカード払いで想定外イベントの場合はステータスを変更せずtrueを返す()
+    {
+        $sessionId = 'cs_test_unexpected_card';
+        $purchase = Purchase::factory()->create([
+            'payment_method' => Purchase::PAYMENT_METHOD_CREDIT,
+            'status' => Purchase::STATUS_PENDING,
+            'stripe_session_id' => $sessionId,
+        ]);
+
+        $purchaseService = app(PurchaseService::class);
+
+        $result = $purchaseService->handleStripeWebhook($sessionId, 'checkout.session.expired');
+
+        $this->assertTrue($result);
+        $this->assertEquals(Purchase::STATUS_PENDING, $purchase->fresh()->status);
+    }
+
+    #[Test]
+    public function handleStripeWebhookはコンビニ払いで想定外イベントの場合はステータスを変更せずtrueを返す()
+    {
+        $sessionId = 'cs_test_unexpected_konbini';
+        $purchase = Purchase::factory()->create([
+            'payment_method' => Purchase::PAYMENT_METHOD_CONVENIENCE,
+            'status' => Purchase::STATUS_PENDING,
+            'stripe_session_id' => $sessionId,
+        ]);
+
+        $purchaseService = app(PurchaseService::class);
+
+        $result = $purchaseService->handleStripeWebhook($sessionId, 'checkout.session.expired');
+
+        $this->assertTrue($result);
+        $this->assertEquals(Purchase::STATUS_PENDING, $purchase->fresh()->status);
     }
 }
