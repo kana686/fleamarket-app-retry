@@ -422,13 +422,13 @@ erDiagram
 
 ### バックエンド
 
-- PHP 8.4
+- PHP 8.5
 - Laravel 12.62
 - Laravel Fortify (認証)
 
 ### データベース
 
-- MySQL 8.0
+- MySQL 8.4
 - phpMyAdmin
 
 ### フロントエンド
