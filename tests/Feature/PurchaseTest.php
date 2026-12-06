@@ -303,4 +303,24 @@ class PurchaseTest extends TestCase
         $this->assertTrue($result);
         $this->assertEquals(Purchase::STATUS_PENDING, $purchase->fresh()->status);
     }
+
+    #[Test]
+    public function webhookの署名検証に失敗した場合は400エラーが返る()
+    {
+        $originalEnv = app()->environment();
+
+        try {
+            app()['env'] = 'production';
+
+            $this->withHeaders([
+                'Stripe-Signature' => 'invalid_signature',
+            ])->postJson(route('webhooks.stripe'), [
+                'type' => 'checkout.session.completed',
+            ])
+                ->assertStatus(400)
+                ->assertExactJson(['error' => 'Invalid signature']);
+        } finally {
+            app()['env'] = $originalEnv;
+        }
+    }
 }
