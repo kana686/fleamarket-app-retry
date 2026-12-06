@@ -25,7 +25,7 @@ class UserTest extends TestCase
     }
 
     #[Test]
-    public function itemsリレーションを通じて紐づくItemモデルの一覧が取得できる()
+    public function itemsリレーションを通じて紐づく_itemモデルの一覧が取得できる()
     {
         $user = User::factory()->create();
         $item = Item::factory()->create(['user_id' => $user->id]);
@@ -35,7 +35,7 @@ class UserTest extends TestCase
     }
 
     #[Test]
-    public function commentsリレーションを通じて紐づくCommentモデルの一覧が取得できる()
+    public function commentsリレーションを通じて紐づく_commentモデルの一覧が取得できる()
     {
         $user = User::factory()->create();
         $comment = Comment::factory()->create(['user_id' => $user->id]);
@@ -45,7 +45,7 @@ class UserTest extends TestCase
     }
 
     #[Test]
-    public function purchasesリレーションを通じて紐づくPurchaseモデルの一覧が取得できる()
+    public function purchasesリレーションを通じて紐づく_purchaseモデルの一覧が取得できる()
     {
         $user = User::factory()->create();
         $purchase = Purchase::factory()->create(['user_id' => $user->id]);
@@ -55,7 +55,7 @@ class UserTest extends TestCase
     }
 
     #[Test]
-    public function mylistsリレーションを通じて紐づくMylistモデルの一覧が取得できる()
+    public function mylistsリレーションを通じて紐づく_mylistモデルの一覧が取得できる()
     {
         $user = User::factory()->create();
         $mylist = Mylist::factory()->create(['user_id' => $user->id]);

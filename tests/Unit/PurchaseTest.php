@@ -21,7 +21,7 @@ class PurchaseTest extends TestCase
     }
 
     #[Test]
-    public function getPaymentMethodLabelsはコンビニ払いとカード支払いのラベル一覧を取得できる()
+    public function get_payment_method_labelsはコンビニ払いとカード支払いのラベル一覧を取得できる()
     {
         $labels = Purchase::getPaymentMethodLabels();
 
@@ -32,7 +32,7 @@ class PurchaseTest extends TestCase
     }
 
     #[Test]
-    public function itemリレーションを通じて紐づくItemモデルが取得できる()
+    public function itemリレーションを通じて紐づく_itemモデルが取得できる()
     {
         $item = Item::factory()->create();
         $purchase = Purchase::factory()->create(['item_id' => $item->id]);
@@ -42,7 +42,7 @@ class PurchaseTest extends TestCase
     }
 
     #[Test]
-    public function userリレーションを通じて紐づくUserモデルが取得できる()
+    public function userリレーションを通じて紐づく_userモデルが取得できる()
     {
         $user = User::factory()->create();
         $purchase = Purchase::factory()->create(['user_id' => $user->id]);

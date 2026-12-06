@@ -25,7 +25,7 @@ class ItemTest extends TestCase
     }
 
     #[Test]
-    public function userリレーションを通じて紐づくUserモデルが取得できる()
+    public function userリレーションを通じて紐づく_userモデルが取得できる()
     {
         $user = User::factory()->create();
         $item = Item::factory()->create(['user_id' => $user->id]);
@@ -35,7 +35,7 @@ class ItemTest extends TestCase
     }
 
     #[Test]
-    public function conditionリレーションを通じて紐づくConditionモデルが取得できる()
+    public function conditionリレーションを通じて紐づく_conditionモデルが取得できる()
     {
         $condition = Condition::where('content', '良好')->first();
         $item = Item::factory()->create(['condition_id' => $condition->id]);
@@ -45,7 +45,7 @@ class ItemTest extends TestCase
     }
 
     #[Test]
-    public function commentsリレーションを通じて紐づくCommentモデルの一覧が取得できる()
+    public function commentsリレーションを通じて紐づく_commentモデルの一覧が取得できる()
     {
         $item = Item::factory()->create();
         $comment = Comment::factory()->create(['item_id' => $item->id]);
@@ -55,7 +55,7 @@ class ItemTest extends TestCase
     }
 
     #[Test]
-    public function purchasesリレーションを通じて紐づくPurchaseモデルの一覧が取得できる()
+    public function purchasesリレーションを通じて紐づく_purchaseモデルの一覧が取得できる()
     {
         $item = Item::factory()->create();
         $purchase = Purchase::factory()->create(['item_id' => $item->id]);
@@ -65,7 +65,7 @@ class ItemTest extends TestCase
     }
 
     #[Test]
-    public function categoriesリレーションを通じて紐づくCategoryモデルの一覧が取得できる()
+    public function categoriesリレーションを通じて紐づく_categoryモデルの一覧が取得できる()
     {
         $category = Category::where('content', 'ファッション')->first();
         $item = Item::factory()->create();
@@ -77,7 +77,7 @@ class ItemTest extends TestCase
     }
 
     #[Test]
-    public function mylistsリレーションを通じて紐づくMylistモデルの一覧が取得できる()
+    public function mylistsリレーションを通じて紐づく_mylistモデルの一覧が取得できる()
     {
         $item = Item::factory()->create();
         $mylist = Mylist::factory()->create(['item_id' => $item->id]);

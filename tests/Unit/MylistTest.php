@@ -21,7 +21,7 @@ class MylistTest extends TestCase
     }
 
     #[Test]
-    public function userリレーションを通じて紐づくUserモデルが取得できる()
+    public function userリレーションを通じて紐づく_userモデルが取得できる()
     {
         $user = User::factory()->create();
         $mylist = Mylist::factory()->create(['user_id' => $user->id]);
@@ -31,7 +31,7 @@ class MylistTest extends TestCase
     }
 
     #[Test]
-    public function itemリレーションを通じて紐づくItemモデルが取得できる()
+    public function itemリレーションを通じて紐づく_itemモデルが取得できる()
     {
         $item = Item::factory()->create();
         $mylist = Mylist::factory()->create(['item_id' => $item->id]);

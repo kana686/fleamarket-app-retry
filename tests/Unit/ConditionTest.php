@@ -20,7 +20,7 @@ class ConditionTest extends TestCase
     }
 
     #[Test]
-    public function itemsリレーションを通じて紐づくItemモデルの一覧が取得できる()
+    public function itemsリレーションを通じて紐づく_itemモデルの一覧が取得できる()
     {
         $condition = Condition::where('content', '良好')->first();
         $item = Item::factory()->create(['condition_id' => $condition->id]);

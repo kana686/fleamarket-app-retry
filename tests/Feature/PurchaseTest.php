@@ -110,7 +110,7 @@ class PurchaseTest extends TestCase
     }
 
     #[Test]
-    public function processPurchaseはカード払いの場合に完了ステータスで保存される()
+    public function process_purchaseはカード払いの場合に完了ステータスで保存される()
     {
         $user = User::factory()->create();
         $item = Item::factory()->create();
@@ -138,7 +138,7 @@ class PurchaseTest extends TestCase
     }
 
     #[Test]
-    public function processPurchaseはコンビニ払いの場合に保留ステータスで保存される()
+    public function process_purchaseはコンビニ払いの場合に保留ステータスで保存される()
     {
         $user = User::factory()->create();
         $item = Item::factory()->create();
@@ -166,7 +166,7 @@ class PurchaseTest extends TestCase
     }
 
     #[Test]
-    public function processPurchase実行後は購入手続きで使った一時セッションが削除される()
+    public function process_purchase実行後は購入手続きで使った一時セッションが削除される()
     {
         $user = User::factory()->create();
         $item = Item::factory()->create();
@@ -204,7 +204,7 @@ class PurchaseTest extends TestCase
     }
 
     #[Test]
-    public function getCheckoutDataはセッションに住所や支払い方法がある場合はセッションの値を返す()
+    public function get_checkout_dataはセッションに住所や支払い方法がある場合はセッションの値を返す()
     {
         $user = User::factory()->create([
             'post_code' => '000-0000',
@@ -235,7 +235,7 @@ class PurchaseTest extends TestCase
     }
 
     #[Test]
-    public function getCheckoutDataはセッションに値がない場合はユーザーのデフォルト住所とnullの支払い方法を返す()
+    public function get_checkout_dataはセッションに値がない場合はユーザーのデフォルト住所とnullの支払い方法を返す()
     {
         $user = User::factory()->create([
             'post_code' => '000-0000',
@@ -259,7 +259,7 @@ class PurchaseTest extends TestCase
     }
 
     #[Test]
-    public function handleStripeWebhookは該当するPurchaseが存在しない場合にfalseを返す()
+    public function handle_stripe_webhookは該当する_purchaseが存在しない場合にfalseを返す()
     {
         $purchaseService = app(PurchaseService::class);
 
@@ -269,7 +269,7 @@ class PurchaseTest extends TestCase
     }
 
     #[Test]
-    public function handleStripeWebhookはカード払いで想定外イベントの場合はステータスを変更せずtrueを返す()
+    public function handle_stripe_webhookはカード払いで想定外イベントの場合はステータスを変更せずtrueを返す()
     {
         $sessionId = 'cs_test_unexpected_card';
         $purchase = Purchase::factory()->create([
@@ -287,7 +287,7 @@ class PurchaseTest extends TestCase
     }
 
     #[Test]
-    public function handleStripeWebhookはコンビニ払いで想定外イベントの場合はステータスを変更せずtrueを返す()
+    public function handle_stripe_webhookはコンビニ払いで想定外イベントの場合はステータスを変更せずtrueを返す()
     {
         $sessionId = 'cs_test_unexpected_konbini';
         $purchase = Purchase::factory()->create([

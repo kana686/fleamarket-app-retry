@@ -20,7 +20,7 @@ class CategoryTest extends TestCase
     }
 
     #[Test]
-    public function itemsリレーションを通じて紐づくItemモデルの一覧が取得できる()
+    public function itemsリレーションを通じて紐づく_itemモデルの一覧が取得できる()
     {
         $category = Category::where('content', 'ファッション')->first();
         $item = Item::factory()->create();
