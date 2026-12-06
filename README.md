@@ -197,7 +197,9 @@ erDiagram
     STRIPE_WEBHOOK_SECRET=whsec_...
     ```
 
-    ※ これらの値は Stripeダッシュボード の「開発者」>「APIキー」および「Webhook」から取得できます。
+    ※ `STRIPE_KEY` / `STRIPE_SECRET` は Stripeダッシュボード の「開発者」>「APIキー」から取得できます。
+
+    ※ `STRIPE_WEBHOOK_SECRET` はダッシュボードの「開発者」>「Webhook」から取得する方法のほか、ローカル開発で Stripe CLI を使う方法もあります（後述の手順10「Stripe CLI の導入」を参照してください）。
 
 3.  依存パッケージのインストール
 
@@ -209,8 +211,8 @@ erDiagram
         -v "$(pwd):/var/www/html" \
         -w /var/www/html \
         -e COMPOSER_CACHE_DIR=/tmp/composer_cache \
-        laravelsail/php85-composer:latest \
-        composer install
+        composer:latest \
+        composer install --ignore-platform-reqs
     ```
 
     <details>
@@ -375,7 +377,7 @@ erDiagram
     アプリケーションの起動中、以下のコマンドを実行することで、Stripe からの Webhook をローカルサーバーへ転送できます。
 
     ```bash
-    stripe listen --forward-to http://localhost/stripe/webhook
+    stripe listen --forward-to http://localhost/stripe/webhook --all-snapshot
     ```
 
 11. テストの実行とカバレッジの確認
