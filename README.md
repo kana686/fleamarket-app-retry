@@ -2,7 +2,8 @@
 
 ## 概要
 
-本アプリは、ユーザーが商品の閲覧・出品・購入ができるフリマアプリです。
+本アプリは、COACHTECHの模擬案件として作成したフリマアプリです。
+フロントエンドはFigmaを参考に実装しており、商品の閲覧・出品・購入といった基本機能を備えています。
 
 - 会員登録/ログイン済みユーザー：商品の閲覧・出品・購入が可能です。
 - 未ログインユーザー：商品の閲覧が可能です。
@@ -23,8 +24,8 @@
     - 新規会員登録機能
     - 会員登録後にプロフィール設定画面への遷移
     - ログイン画面への遷移
-    - メール認証画面への遷移(応用)
-- メール認証画面(応用)
+    - メール認証画面への遷移 (未実装)
+- メール認証画面 (未実装)
     - 新規会員登録時のメール認証機能
     - メール認証再送機能
 - ログイン画面
@@ -190,7 +191,7 @@ erDiagram
 
     また、Stripeを使用する場合は、`.env`に以下の項目を追加してください。
 
-    ```
+    ```bash
     STRIPE_KEY=pk_test_...
     STRIPE_SECRET=sk_test_...
     STRIPE_WEBHOOK_SECRET=whsec_...
@@ -308,7 +309,7 @@ erDiagram
 7.  ストレージリンクの作成
     画像を表示させるために、ストレージへのシンボリックリンクを作成します。
 
-    ```
+    ```bash
     sail artisan storage:link
     ```
 
@@ -351,13 +352,13 @@ erDiagram
     **インストール**
     macOS (Homebrew)の場合
 
-    ```
+    ```bash
     brew install stripe/stripe-cli/stripe
     ```
 
     Windows (Scoop)の場合
 
-    ```
+    ```bash
     scoop bucket add stripe https://github.com/stripe/stripe-cli.git
     scoop install stripe
     ```
@@ -366,14 +367,14 @@ erDiagram
 
     **ログイン**
 
-    ```
+    ```bash
     stripe login
     ```
 
     Webhook の待ち受け（ローカル開発用）
     アプリケーションの起動中、以下のコマンドを実行することで、Stripe からの Webhook をローカルサーバーへ転送できます。
 
-    ```
+    ```bash
     stripe listen --forward-to http://localhost/stripe/webhook
     ```
 
